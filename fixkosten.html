@@ -21,6 +21,7 @@
   --accent:#007aff;
   --accent-bg:rgba(0,122,255,0.09);
   --red:#ff3b30;
+  --green:#34c759;
   --radius:14px;
   --radius-sm:10px;
   --radius-xs:8px;
@@ -31,23 +32,39 @@ body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;}
 
 .hdr{background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;
   padding:env(safe-area-inset-top) 20px 0;
-  padding-top:calc(env(safe-area-inset-top) + 22px);
-  position:relative;}
-.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  padding-top:calc(env(safe-area-inset-top) + 22px);}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.hdr-left{display:flex;align-items:center;gap:8px;}
 .hdr-label{font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;}
-.hdr-month{font-size:12px;color:var(--text3);}
-.hdr-total{font-size:38px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-bottom:4px;}
-.hdr-total b{font-weight:500;}
-.hdr-row2{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;}
-.hdr-yearly{font-size:13px;color:var(--text2);}
-.hdr-share{font-size:13px;font-weight:500;color:var(--accent);}
-
-.hdr-backup{position:absolute;top:calc(env(safe-area-inset-top) + 22px);right:20px;background:var(--accent);color:#fff;border:none;border-radius:6px;
+.tab-switch{display:flex;gap:4px;background:var(--bg);border-radius:6px;padding:2px;}
+.tab-btn{padding:6px 12px;border:none;background:transparent;border-radius:5px;font-size:11px;font-weight:500;
+  color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif;}
+.tab-btn.active{background:var(--card);color:var(--accent);}
+.hdr-actions{display:flex;gap:8px;}
+.hdr-backup{background:var(--accent);color:#fff;border:none;border-radius:6px;
   padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;}
 .hdr-backup:active{opacity:.8;}
 
+.hdr-total{font-size:38px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-bottom:4px;}
+.hdr-total b{font-weight:500;}
+.hdr-row2{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;font-size:13px;}
+.hdr-yearly{color:var(--text2);}
+.hdr-income{font-weight:500;color:var(--green);}
+.hdr-saldo{font-weight:500;color:var(--accent);}
+
 .scroll{flex:1;overflow-y:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 90px);}
 .scroll::-webkit-scrollbar{display:none;}
+
+.section-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;
+  padding:0 4px 8px;margin-top:16px;margin-bottom:8px;}
+.section-title:first-child{margin-top:0;}
+
+.income-card{background:var(--green);color:#fff;border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+.income-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;opacity:.8;}
+.income-value{font-size:24px;font-weight:500;margin:6px 0;}
+.income-edit{background:rgba(0,0,0,.1);border:none;color:#fff;padding:8px 12px;border-radius:6px;
+  font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;}
+.income-edit:active{opacity:.8;}
 
 .cat-group{margin-bottom:10px;}
 .cat-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 4px 7px;cursor:pointer;user-select:none;}
@@ -116,7 +133,6 @@ body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;}
 .logo-preview img{width:28px;height:28px;object-fit:contain;border-radius:4px;}
 .url-hint{font-size:12px;color:var(--text3);margin-top:5px;}
 
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .split-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
 .split-opt{padding:6px 13px;border-radius:20px;border:.5px solid var(--border2);background:transparent;
   font-size:13px;font-family:'Inter',sans-serif;color:var(--text2);cursor:pointer;white-space:nowrap;}
@@ -140,18 +156,34 @@ body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="hdr-label">Fixkosten</div>
-    <div class="hdr-month" id="hdr-month"></div>
+    <div class="hdr-left">
+      <div class="hdr-label">Fixkosten</div>
+      <div class="tab-switch">
+        <button class="tab-btn active" onclick="setView('monthly')">Monatlich</button>
+        <button class="tab-btn" onclick="setView('yearly')">Jährlich</button>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-backup" onclick="openBackupModal()">⤓ Backup</button>
+    </div>
   </div>
-  <button class="hdr-backup" onclick="openBackupModal()">⤓ Backup</button>
   <div class="hdr-total" id="hdr-total">– €</div>
   <div class="hdr-row2">
     <div class="hdr-yearly" id="hdr-yearly"></div>
-    <div class="hdr-share" id="hdr-share"></div>
+    <div style="display:flex;gap:16px;">
+      <div><span style="color:var(--text3);">Einkommen:</span> <span class="hdr-income" id="hdr-income">– €</span></div>
+      <div><span style="color:var(--text3);">Saldo:</span> <span class="hdr-saldo" id="hdr-saldo">– €</span></div>
+    </div>
   </div>
 </div>
 
-<div class="scroll" id="main"></div>
+<div class="scroll" id="main">
+  <div class="income-card">
+    <div class="income-label">💰 Monatliches Einkommen</div>
+    <div class="income-value" id="income-display">– €</div>
+    <button class="income-edit" onclick="openIncomeModal()">Bearbeiten</button>
+  </div>
+</div>
 
 <div class="fab-wrap">
   <button class="fab" onclick="openAdd()">+ Vertrag hinzufügen</button>
@@ -226,6 +258,20 @@ body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;}
   </div>
 </div>
 
+<!-- Modal: Income -->
+<div class="modal-bg hidden" id="m-income">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-title">💰 Monatliches Einkommen</div>
+    <span class="field-label">Betrag in €</span>
+    <input type="number" id="income-input" placeholder="0,00" step="0.01" min="0" inputmode="decimal">
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeIncomeModal()">Abbrechen</button>
+      <button class="btn-save" onclick="saveIncome()">Speichern</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Backup -->
 <div class="modal-bg hidden" id="m-backup">
   <div class="sheet">
@@ -255,7 +301,7 @@ const IV={
 const SPLITS={full:1,half:.5,third:1/3,quarter:.25};
 
 function load(){
-  try{const r=localStorage.getItem('fk_v6');if(r)return JSON.parse(r);}catch(e){}
+  try{const r=localStorage.getItem('fk_v7');if(r)return JSON.parse(r);}catch(e){}
   return{
     cats:[
       {id:'wohnen',name:'Wohnen',color:'#007aff'},
@@ -266,15 +312,44 @@ function load(){
       {id:'gesundheit',name:'Gesundheit',color:'#ff3b30'},
     ],
     items:[],
-    collapsed:{}
+    collapsed:{},
+    income:0,
+    view:'monthly'
   };
 }
-function persist(){localStorage.setItem('fk_v6',JSON.stringify(state));}
+function persist(){localStorage.setItem('fk_v7',JSON.stringify(state));}
 
 let state=load();
 let splitMode='full';
 let catColor=COLORS[0];
 let pendingLogoUrl='';
+
+// View switching
+function setView(view){
+  state.view=view;
+  persist();
+  document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active',
+      (view==='monthly'&&i===0)||(view==='yearly'&&i===1)
+    );
+  });
+  render();
+}
+
+// Income functions
+function openIncomeModal(){
+  document.getElementById('income-input').value=state.income||'';
+  document.getElementById('m-income').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('income-input').focus(),120);
+}
+function closeIncomeModal(){
+  document.getElementById('m-income').classList.add('hidden');
+}
+function saveIncome(){
+  const income=parseFloat(document.getElementById('income-input').value)||0;
+  state.income=income;
+  persist();render();closeIncomeModal();
+}
 
 // Backup functions
 function openBackupModal(){
@@ -317,8 +392,10 @@ function importData(event){
       if(confirm('Alle aktuellen Daten werden überschrieben. Fortfahren?')){
         localStorage.clear();
         Object.keys(backup.data).forEach(key=>{localStorage.setItem(key,backup.data[key]);});
+        state=load();
         alert('✅ Backup wiederhergestellt!');
-        location.reload();
+        render();
+        closeBackupModal();
       }
     }catch(err){alert('❌ Fehler beim Importieren: '+err.message);}
   };
@@ -377,6 +454,7 @@ function onUrlInput(){
 }
 
 function toMo(v,iv){return v*(IV[iv]?.factor||1);}
+function toYe(v,iv){return v/(IV[iv]?.factor||1);}
 function fmt(n){return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});}
 
 function globalTotals(){
@@ -387,18 +465,34 @@ function globalTotals(){
 
 function updateHeader(){
   const now=new Date();
-  document.getElementById('hdr-month').textContent=now.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
   const{t,s}=globalTotals();
-  if(t===0){
-    document.getElementById('hdr-total').innerHTML='– €';
-    document.getElementById('hdr-yearly').textContent='Noch keine Einträge';
-    document.getElementById('hdr-share').textContent='';
-    return;
+  
+  if(state.view==='monthly'){
+    if(t===0){
+      document.getElementById('hdr-total').innerHTML='– €';
+      document.getElementById('hdr-yearly').textContent='';
+    } else {
+      document.getElementById('hdr-total').innerHTML=fmt(t)+' <b>€/Monat</b>';
+      document.getElementById('hdr-yearly').textContent=fmt(t*12)+' € pro Jahr';
+    }
+    document.getElementById('hdr-income').textContent=state.income?fmt(state.income)+' €':'– €';
+    const saldo=state.income-t;
+    document.getElementById('hdr-saldo').textContent=fmt(saldo)+' €';
+    document.getElementById('hdr-saldo').style.color=saldo>=0?'var(--green)':'var(--red)';
+  } else {
+    if(t===0){
+      document.getElementById('hdr-total').innerHTML='– €';
+      document.getElementById('hdr-yearly').textContent='';
+    } else {
+      document.getElementById('hdr-total').innerHTML=fmt(toYe(t,1)*12)+' <b>€/Jahr</b>';
+      document.getElementById('hdr-yearly').textContent=fmt(toYe(t,1))+' € pro Monat';
+    }
+    document.getElementById('hdr-income').textContent=state.income?fmt(state.income*12)+' €':'– €';
+    const saldo=state.income*12-toYe(t,1)*12;
+    document.getElementById('hdr-saldo').textContent=fmt(saldo)+' €';
+    document.getElementById('hdr-saldo').style.color=saldo>=0?'var(--green)':'var(--red)';
   }
-  document.getElementById('hdr-total').innerHTML=fmt(t)+' <b>€</b>';
-  document.getElementById('hdr-yearly').textContent=fmt(t*12)+' € pro Jahr';
-  const diff=Math.abs(t-s)>0.01;
-  document.getElementById('hdr-share').textContent=diff?'Mein Anteil: '+fmt(s)+' €':'';
+  document.getElementById('income-display').textContent=state.income?fmt(state.income)+' €':'– €';
 }
 
 function render(){
@@ -407,20 +501,31 @@ function render(){
   const usedCatIds=[...new Set(state.items.map(i=>i.catId))];
   const usedCats=state.cats.filter(c=>usedCatIds.includes(c.id));
 
+  let html='<div class="income-card"><div class="income-label">💰 Monatliches Einkommen</div>';
+  html+=`<div class="income-value" id="income-display">${state.income?fmt(state.income)+' €':'– €'}</div>`;
+  html+='<button class="income-edit" onclick="openIncomeModal()">Bearbeiten</button></div>';
+
   if(usedCats.length===0){
-    main.innerHTML=`<div class="empty">
+    html+=`<div class="empty">
       <div class="empty-icon">📋</div>
       <div class="empty-title">Noch keine Verträge</div>
       <div class="empty-sub">Tippe auf „+ Vertrag hinzufügen"<br>um zu starten.</div>
     </div>`;
+    main.innerHTML=html;
     return;
   }
 
-  let html='';
   usedCats.forEach(cat=>{
     const items=state.items.filter(i=>i.catId===cat.id);
-    const cs=items.reduce((a,i)=>a+toMo(i.share,i.iv),0);
     const collapsed=state.collapsed[cat.id];
+    
+    let cs=0;
+    if(state.view==='monthly'){
+      cs=items.reduce((a,i)=>a+toMo(i.share,i.iv),0);
+    } else {
+      cs=items.reduce((a,i)=>a+toYe(toMo(i.share,i.iv),1)*12,0);
+    }
+    
     html+=`<div class="cat-group${collapsed?' closed':''}">
       <div class="cat-hdr" onclick="toggleCat('${cat.id}')">
         <div class="cat-hdr-left">
@@ -428,7 +533,7 @@ function render(){
           <div class="cat-name">${cat.name}</div>
         </div>
         <div class="cat-hdr-right">
-          <div class="cat-sum">${fmt(cs)} €/Mo</div>
+          <div class="cat-sum">${fmt(cs)} €/${state.view==='monthly'?'Mo':'Jahr'}</div>
           <div class="cat-chevron">⌄</div>
         </div>
       </div>
@@ -437,21 +542,24 @@ function render(){
     items.forEach((item)=>{
       const globalIdx=state.items.indexOf(item);
       const smo=toMo(item.share,item.iv);
+      const share=state.view==='monthly'?smo:toYe(smo,1)*12;
+      const total=state.view==='monthly'?item.share:toYe(item.share,1)*12;
       const isSplit=Math.abs(item.total-item.share)>0.01;
       const notMo=item.iv!=='monthly';
+      
       html+=`<div class="row">
         ${logoHtml(item)}
         <div class="row-left">
           <div class="row-name">${item.name}</div>
           <div class="row-meta">
             <span class="iv-badge">${IV[item.iv].short}</span>
-            ${notMo?`<span class="mo-hint">${fmt(smo)} €/Mo</span>`:''}
+            ${notMo&&state.view==='monthly'?`<span class="mo-hint">${fmt(smo)} €/Mo</span>`:''}
           </div>
         </div>
         <div class="row-right">
           <div class="row-amounts">
-            <div class="row-share">${fmt(item.share)} €</div>
-            ${isSplit?`<div class="split-pill">von ${fmt(item.total)} €</div>`:''}
+            <div class="row-share">${fmt(share)} €</div>
+            ${isSplit?`<div class="split-pill">von ${fmt(total)} €</div>`:''}
           </div>
           <button class="del-btn" onclick="delItem(${globalIdx})" aria-label="Löschen">×</button>
         </div>
@@ -550,9 +658,10 @@ function saveCat(){
 
 document.getElementById('m-add').addEventListener('click',function(e){if(e.target===this)closeAdd();});
 document.getElementById('m-cat').addEventListener('click',function(e){if(e.target===this)closeCat();});
+document.getElementById('m-income').addEventListener('click',function(e){if(e.target===this)closeIncomeModal();});
 document.getElementById('m-backup').addEventListener('click',function(e){if(e.target===this)closeBackupModal();});
 
-render();
+setView(state.view);
 </script>
 </body>
 </html>
