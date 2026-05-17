@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Finanzübersicht PWA">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="apple-mobile-web-app-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%231a1a1a' width='180' height='180'/><text x='50%' y='50%' font-size='80' fill='%23b8f0c8' text-anchor='middle' dy='.3em' font-family='monospace' font-weight='bold'>€</text></svg>">
+<link rel="manifest" href="manifest.json">
+<title>Finanzübersicht – Hannes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f2ed;
+    color: #1a1a1a;
+    padding: 0;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #faf8f4;
+    padding: 14mm 14mm 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+  }
+
+  .header-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #888;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .netto-banner {
+    background: #1a1a1a;
+    color: #faf8f4;
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .netto-label {
+    font-size: 12px;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .netto-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: #b8f0c8;
+  }
+
+  .netto-sub {
+    font-size: 11px;
+    color: #666;
+    margin-top: 2px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .block {
+    background: white;
+    border: 1px solid #e0dbd3;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .block-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e0dbd3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .block-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    color: #888;
+  }
+
+  .block-total {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .block-total.red { color: #c0392b; }
+  .block-total.green { color: #27ae60; }
+  .block-total.amber { color: #d4830a; }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 12px;
+    border-bottom: 1px solid #f0ede8;
+    font-size: 12.5px;
+  }
+
+  .row:last-child { border-bottom: none; }
+
+  .row-name { color: #333; }
+
+  .row-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #555;
+  }
+
+  .row-amount.red { color: #c0392b; }
+  .row-amount.green { color: #27ae60; }
+  .row-amount.pending { color: #d4830a; }
+
+  .progress-row {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f0ede8;
+  }
+
+  .progress-row:last-child { border-bottom: none; }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+  }
+
+  .progress-bar {
+    height: 5px;
+    background: #ede9e3;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #c0392b;
+    border-radius: 3px;
+  }
+
+  .progress-fill.amber { background: #d4830a; }
+
+  .progress-meta {
+    font-size: 10.5px;
+    color: #999;
+    margin-top: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .full-block {
+    background: white;
+    border: 1px solid #e0dbd3;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .stand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 12px;
+    border-bottom: 1px solid #f0ede8;
+    font-size: 12.5px;
+  }
+
+  .stand-row:last-child { border-bottom: none; }
+
+  .stand-name { color: #333; }
+
+  .stand-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .update-box {
+    border: 1.5px dashed #d0cbc3;
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .update-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .update-line {
+    width: 120px;
+    height: 1px;
+    background: #ccc;
+    margin-top: 8px;
+  }
+
+  .update-fields {
+    display: flex;
+    gap: 24px;
+  }
+
+  .update-field { text-align: center; }
+
+  .footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #e0dbd3;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #bbb;
+    font-family: 'DM Mono', monospace;
+  }
+
+  @media print {
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; }
+  }
+
+  @media (max-width: 768px) {
+    .page {
+      width: 100%;
+      min-height: auto;
+      padding: 12px 8px;
+    }
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-title">Finanzübersicht</div>
+    <div class="header-meta">
+      Stand: Mai 2026<br>
+      Hannes
+    </div>
+  </div>
+
+  <!-- Netto-Position -->
+  <div class="netto-banner">
+    <div>
+      <div class="netto-label">Effektive Netto-Position</div>
+      <div class="netto-sub">Kontostand + erwartete Eingänge</div>
+    </div>
+    <div style="text-align:right">
+      <div class="netto-value">+2.602,73 €</div>
+      <div class="netto-sub" style="color:#888">sobald alles eingegangen ist</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- Kontostand -->
+    <div class="block">
+      <div class="block-header">
+        <span class="block-title">Kontostand heute</span>
+        <span class="block-total red">−3.747,27 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">Girokonto</span>
+        <span class="row-amount red">−3.747,27 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">ETF / Aktien</span>
+        <span class="row-amount green">+2.900,00 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">Krypto</span>
+        <span class="row-amount green">+2.500,00 €</span>
+      </div>
+    </div>
+
+    <!-- Erwartete Eingänge -->
+    <div class="block">
+      <div class="block-header">
+        <span class="block-title">Erwartete Eingänge</span>
+        <span class="block-total amber">+6.350,00 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">Arbeitgeber</span>
+        <span class="row-amount pending">+700,00 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">Partnerin (kumuliert)</span>
+        <span class="row-amount pending">+2.150,00 €</span>
+      </div>
+      <div class="row">
+        <span class="row-name">Versicherung</span>
+        <span class="row-amount pending">~3.500,00 €</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Offene Schulden -->
+  <div class="full-block">
+    <div class="block-header">
+      <span class="block-title">Offene Schulden</span>
+      <span class="block-total red">−21.575,58 €</span>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-top">
+        <span class="row-name">Küche (0% Finanzierung)</span>
+        <span class="row-amount red">4.075,58 €</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill amber" style="width: 55%"></div>
+      </div>
+      <div class="progress-meta">145,55 € / Monat · 0% Zinsen · kein Eile</div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-top">
+        <span class="row-name">Autokredit BMW (5,49% p.a.)</span>
+        <span class="row-amount red">~17.500,00 €</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 40%"></div>
+      </div>
+      <div class="progress-meta">285,37 € / Monat · Schlussrate 10.400 € · Juni 2028 · Vertrag auf Partnerin</div>
+    </div>
+
+  </div>
+
+  <!-- Vermögen vs. Schulden -->
+  <div class="full-block">
+    <div class="block-header">
+      <span class="block-title">Gesamtbild</span>
+    </div>
+    <div class="stand-row">
+      <span class="stand-name">Vermögen (ETF + Krypto)</span>
+      <span class="stand-amount" style="color:#27ae60">+5.400,00 €</span>
+    </div>
+    <div class="stand-row">
+      <span class="stand-name">Offene Schulden</span>
+      <span class="stand-amount" style="color:#c0392b">−21.575,58 €</span>
+    </div>
+    <div class="stand-row" style="background:#f5f2ed; font-weight:500">
+      <span class="stand-name">Netto-Vermögen</span>
+      <span class="stand-amount" style="color:#c0392b; font-size:14px">−16.175,58 €</span>
+    </div>
+  </div>
+
+  <!-- Monatliche Update-Felder -->
+  <div class="update-box">
+    <div>
+      <div class="update-label">Monatliches Update</div>
+      <div style="font-size:11px; color:#bbb; margin-top:3px;">Einmal ausdrucken · Zahlen überschreiben</div>
+    </div>
+    <div class="update-fields">
+      <div class="update-field">
+        <div style="font-size:10px; color:#bbb; margin-bottom:4px;">Kontostand</div>
+        <div class="update-line"></div>
+      </div>
+      <div class="update-field">
+        <div style="font-size:10px; color:#bbb; margin-bottom:4px;">Küche offen</div>
+        <div class="update-line"></div>
+      </div>
+      <div class="update-field">
+        <div style="font-size:10px; color:#bbb; margin-bottom:4px;">Auto offen</div>
+        <div class="update-line"></div>
+      </div>
+      <div class="update-field">
+        <div style="font-size:10px; color:#bbb; margin-bottom:4px;">ETF / Krypto</div>
+        <div class="update-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Küche: 0% → kein Stress · Auto: 5,49% → Sondertilgung ab ~1.500 € sinnvoll (75 € Gebühr)</span>
+    <span>nächstes Update: ________</span>
+  </div>
+
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+</body>
+</html>
